@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        .modal {
+            display: none;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        .modal-content {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1001;
+        }
+    </style>
+</head>
+<body class="bg-[#F3F4F6] text-gray-800">
+
+    <div class="mx-auto h-screen flex flex-col p-4 md:p-8">
+
+        <!-- Header -->
+        <header class="bg-white rounded-b-xl shadow-md p-4 flex items-center justify-between md:rounded-xl md:mb-8">
+            <div class="flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6 text-purple-600 cursor-pointer">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                </svg>
+                <h1 class="text-lg font-bold ml-4">Dashboard</h1>
+            </div>
+            <label for="profileInput" class="cursor-pointer">
+                <img id="profileImage" class="w-10 h-10 rounded-full border-2 border-purple-600 object-cover" src="https://placehold.co/100x100/A78BFA/ffffff?text=P" alt="Profile Picture">
+                <input id="profileInput" type="file" accept="image/*" class="hidden">
+            </label>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto mt-4 md:mt-0">
+            <div class="space-y-6 md:grid md:grid-cols-2 md:gap-8 md:space-y-0">
+                <div class="md:col-span-1 md:flex md:flex-col md:space-y-8">
+                    <!-- Create New Invoice Card -->
+                    <div id="createInvoiceCard" class="bg-white p-6 rounded-3xl shadow-lg text-center space-y-2 cursor-pointer transition-transform duration-200 transform hover:scale-105">
+                        <div class="w-16 h-16 mx-auto bg-purple-100 rounded-full flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-10 h-10 text-purple-600">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                            </svg>
+                        </div>
+                        <h2 class="text-xl font-semibold text-gray-900">Create New Invoice</h2>
+                        <p class="text-sm text-gray-500">Start by creating and sending new invoice</p>
+                        <p class="text-xs text-gray-400 mt-4">Or Upload an existing invoice and set payment reminder</p>
+                    </div>
+
+                    <!-- Time Period Section -->
+                    <div class="bg-white p-6 rounded-3xl shadow-lg space-y-4">
+                        <div class="flex justify-between items-center">
+                            <h3 class="font-semibold text-gray-900">Time Period</h3>
+                            <p class="text-sm text-gray-400">dd:mm:yyyy - dd:mm:yyyy</p>
+                        </div>
+                        <div class="flex justify-between items-center space-x-2">
+                            <button id="btn-1month" class="time-btn flex-1 py-2 px-3 rounded-full text-sm text-gray-600 border border-gray-300">1 Month</button>
+                            <button id="btn-3months" class="time-btn flex-1 py-2 px-3 rounded-full text-sm text-purple-600 font-semibold bg-purple-100 border border-purple-600">3 Months</button>
+                            <button id="btn-1year" class="time-btn flex-1 py-2 px-3 rounded-full text-sm text-gray-600 border border-gray-300 relative">1 Year <span class="absolute top-0 right-1 text-yellow-500">👑</span></button>
+                            <button id="btn-custom" class="py-2 px-3 rounded-full text-sm text-gray-600 border border-gray-300">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A.75.75 0 013.75 10.5h16.5a.75.75 0 01.75.75v7.5m-16.5-7.5h16.5" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Total Earnings Section -->
+                    <div class="bg-white p-6 rounded-3xl shadow-lg space-y-4">
+                        <h3 class="font-semibold text-gray-900">Total Earnings</h3>
+                        <div class="flex items-center justify-between">
+                            <p class="text-3xl font-bold text-purple-600">$1,25,000</p>
+                        </div>
+                    </div>
+
+                    <!-- Awaited & Overdue Section -->
+                    <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                        <div class="flex-1 bg-white p-4 rounded-3xl shadow-lg space-y-2">
+                            <h4 class="text-sm font-semibold text-gray-900">Payment Awaited</h4>
+                            <p class="text-2xl font-bold text-purple-600">$25,000</p>
+                        </div>
+                        <div class="flex-1 bg-white p-4 rounded-3xl shadow-lg space-y-2">
+                            <h4 class="text-sm font-semibold text-gray-900">Payment Overdue</h4>
+                            <p class="text-2xl font-bold text-gray-900">$25,000</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="md:col-span-1 md:flex md:flex-col md:space-y-8">
+                    <!-- Income Trend Section -->
+                    <div class="bg-white p-6 rounded-3xl shadow-lg space-y-2">
+                        <h3 class="font-semibold text-gray-900">Income Trend</h3>
+                        <p class="text-sm text-gray-500">Your monthly income and growth for the last 6 months.</p>
+                        <div class="h-64 mt-4">
+                            <canvas id="incomeChart"></canvas>
+                        </div>
+                        <div class="flex justify-center items-center mt-4">
+                            <div class="flex items-center mx-2">
+                                <span class="w-3 h-3 bg-purple-600 rounded-full mr-1"></span>
+                                <span class="text-xs text-gray-600">income</span>
+                            </div>
+                            <div class="flex items-center mx-2">
+                                <span class="w-3 h-3 bg-red-400 rounded-full mr-1"></span>
+                                <span class="text-xs text-gray-600">momGrowth</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Your Invoices Section -->
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-semibold text-gray-900">Your Invoices</h3>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-gray-400">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                            </svg>
+                        </div>
+
+                        <!-- Invoice List -->
+                        <div class="space-y-4" id="invoiceList">
+                            <!-- Invoices will be dynamically added here by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="p-4 text-center">
+            <h4 class="font-bold text-gray-900">Sparkonomy</h4>
+            <p class="text-xs text-gray-500">sparking the creator economy</p>
+        </footer>
+    </div>
+
+    <!-- Create Invoice Modal -->
+    <div id="invoiceModal" class="modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content bg-white p-8 rounded-3xl shadow-lg w-full max-w-sm">
+            <h2 class="text-2xl font-bold mb-4">Create New Invoice</h2>
+            <form id="invoiceForm" class="space-y-4">
+                <div>
+                    <label for="clientName" class="block text-sm font-medium text-gray-700">Client Name</label>
+                    <input type="text" id="clientName" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 sm:text-sm p-2" required>
+                </div>
+                <div>
+                    <label for="amount" class="block text-sm font-medium text-gray-700">Amount (₹)</label>
+                    <input type="number" id="amount" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 sm:text-sm p-2" required>
+                </div>
+                <div>
+                    <label for="dueDate" class="block text-sm font-medium text-gray-700">Due Date</label>
+                    <input type="date" id="dueDate" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 sm:text-sm p-2" required>
+                </div>
+                <div>
+                    <label for="status" class="block text-sm font-medium text-gray-700">Status</label>
+                    <select id="status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 sm:text-sm p-2" required>
+                        <option value="Update Status">Update Status</option>
+                        <option value="Unpaid">Unpaid</option>
+                        <option value="Disputed">Disputed</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Partially Paid">Partially Paid</option>
+                        <option value="Overdue">Overdue</option>
+                        <option value="Awaited">Awaited</option>
+                        <option value="Draft">Draft</option>
+                    </select>
+                </div>
+                <div class="flex justify-end space-x-4">
+                    <button type="button" id="closeModal" class="py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none">Cancel</button>
+                    <button type="submit" class="py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 focus:outline-none">Save Invoice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const chartData = {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [
+                    {
+                        label: 'income',
+                        data: [3500, 5000, 6800, 3200, 5500, 4800],
+                        backgroundColor: 'rgba(128, 90, 213, 0.8)',
+                        borderColor: 'rgba(128, 90, 213, 1)',
+                        borderWidth: 1,
+                        type: 'bar',
+                        yAxisID: 'y-income',
+                        borderRadius: 8,
+                        categoryPercentage: 0.8,
+                        barPercentage: 0.8
+                    },
+                    {
+                        label: 'momGrowth',
+                        data: [4000, 5500, 6500, 3000, 5000, 7000],
+                        borderColor: 'rgba(239, 68, 68, 0.8)',
+                        backgroundColor: 'transparent',
+                        pointBackgroundColor: 'rgba(239, 68, 68, 0.8)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(239, 68, 68, 0.8)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        yAxisID: 'y-growth'
+                    }
+                ]
+            };
+
+            const chartConfig = {
+                type: 'line',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        'y-income': {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value / 1000 + 'k';
+                                }
+                            }
+                        },
+                        'y-growth': {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false,
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false,
+                        },
+                    }
+                }
+            };
+
+            const incomeChart = new Chart(
+                document.getElementById('incomeChart'),
+                chartConfig
+            );
+
+            let invoices = [
+                { clientName: 'Client Name 1', amount: '1,25,000', dueDate: '2024-06-15', status: 'Update Status', statusColor: 'purple', icon: null },
+                { clientName: 'Client Name 2', amount: '1,25,000', dueDate: '2024-06-15', status: 'Unpaid', statusColor: 'gray', icon: null },
+                { clientName: 'Client Name 3', amount: '1,25,000', dueDate: '2024-06-15', status: 'Disputed', statusColor: 'red', icon: null },
+                { clientName: 'Client Name 4', amount: '1,25,000', dueDate: '2024-06-15', status: 'Paid', statusColor: 'green', icon: null },
+                { clientName: 'Client Name 5', amount: '1,25,000', dueDate: '2024-06-15', status: 'Paid', statusColor: 'green', icon: null },
+                { clientName: 'Client Name 6', amount: '1,25,000', dueDate: '2024-06-15', status: 'Partially Paid', statusColor: 'yellow', icon: null },
+                { clientName: 'Client Name 7', amount: '1,25,000', dueDate: '2024-06-15', status: 'Paid', statusColor: 'green', icon: null },
+                { clientName: 'Client Name 8', amount: '1,25,000', dueDate: '2024-06-15', status: 'Overdue', statusColor: 'red', icon: 'bell' },
+                { clientName: 'Client Name 9', amount: '1,25,000', dueDate: '2024-06-15', status: 'Awaited', statusColor: 'yellow', icon: 'bell' },
+                { clientName: 'Client Name 10', amount: '1,25,000', dueDate: '2024-06-15', status: 'Draft', statusColor: 'gray', icon: 'pencil' },
+                { clientName: 'Client Name 11', amount: '1,25,000', dueDate: '2024-06-15', status: 'Paid', statusColor: 'green', icon: null },
+            ];
+
+            const invoiceList = document.getElementById('invoiceList');
+            
+            // Function to render the invoice list
+            function renderInvoices() {
+                invoiceList.innerHTML = '';
+                invoices.forEach(invoice => {
+                    const statusData = {
+                        'Update Status': { color: 'purple', text: 'Update Status', icon: null },
+                        'Unpaid': { color: 'gray', text: 'Unpaid', icon: null },
+                        'Disputed': { color: 'red', text: 'Disputed', icon: null },
+                        'Paid': { color: 'green', text: 'Paid', icon: null },
+                        'Partially Paid': { color: 'yellow', text: 'Partially Paid', icon: null },
+                        'Overdue': { color: 'red', text: 'Overdue', icon: 'bell' },
+                        'Awaited': { color: 'yellow', text: 'Awaited', icon: 'bell' },
+                        'Draft': { color: 'gray', text: 'Draft', icon: 'pencil' },
+                    };
+                    const currentStatus = statusData[invoice.status] || statusData['Unpaid'];
+
+                    const statusClasses = {
+                        purple: 'bg-purple-600 text-white',
+                        gray: 'bg-gray-300 text-gray-700',
+                        red: 'bg-red-400 text-white',
+                        green: 'bg-green-400 text-white',
+                        yellow: 'bg-yellow-400 text-gray-800'
+                    };
+
+                    const statusClass = statusClasses[currentStatus.color];
+
+                    let iconHTML = '';
+                    if (currentStatus.icon === 'bell') {
+                        iconHTML = `
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-500 ml-2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.75a4.5 4.5 0 00-9 0v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.137 5.454 1.31zm5.86-1.545a2.25 2.25 0 11-.122-4.475 9.102 9.102 0 00.122 4.475zM8.96 17.082c1.894-.173 3.72-.67 5.454-1.31m-2.288-10.749a4.5 4.5 0 014.5 4.5v.75c0 2.24-1.83 4.07-4.07 4.07s-4.07-1.83-4.07-4.07v-.75a4.5 4.5 0 014.5-4.5zM12 21a2.25 2.25 0 002.25-2.25V17.25a2.25 2.25 0 00-4.5 0v1.5A2.25 2.25 0 0012 21z" />
+                            </svg>
+                        `;
+                    } else if (currentStatus.icon === 'pencil') {
+                        iconHTML = `
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-500 ml-2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.94-8.94z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 15.75L16.25 19.75M16.25 15.75L20.25 19.75" />
+                            </svg>
+                        `;
+                    }
+
+                    const invoiceHTML = `
+                        <div class="bg-white p-4 rounded-3xl shadow-lg flex items-center justify-between">
+                            <div>
+                                <h4 class="font-semibold text-gray-900">${invoice.clientName}</h4>
+                                <p class="text-sm text-gray-500">₹${invoice.amount}, Due: ${invoice.dueDate}</p>
+                            </div>
+                            <div class="flex items-center">
+                                <button class="py-2 px-4 rounded-full text-xs font-semibold ${statusClass}">${currentStatus.text}</button>
+                                ${iconHTML}
+                            </div>
+                        </div>
+                    `;
+                    invoiceList.innerHTML += invoiceHTML;
+                });
+            }
+
+            // Initial render of invoices
+            renderInvoices();
+
+            // Add interactivity to the time buttons
+            const timeButtons = document.querySelectorAll('.time-btn');
+            timeButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Remove active class from all buttons
+                    timeButtons.forEach(btn => {
+                        btn.classList.remove('text-purple-600', 'bg-purple-100', 'border-purple-600');
+                        btn.classList.add('text-gray-600', 'border-gray-300');
+                    });
+                    
+                    // Add active class to the clicked button
+                    button.classList.add('text-purple-600', 'bg-purple-100', 'border-purple-600');
+                    button.classList.remove('text-gray-600', 'border-gray-300');
+                });
+            });
+
+            // Create Invoice Modal Logic
+            const createInvoiceCard = document.getElementById('createInvoiceCard');
+            const invoiceModal = document.getElementById('invoiceModal');
+            const closeModalBtn = document.getElementById('closeModal');
+            const invoiceForm = document.getElementById('invoiceForm');
+
+            createInvoiceCard.addEventListener('click', () => {
+                invoiceModal.style.display = 'block';
+            });
+
+            closeModalBtn.addEventListener('click', () => {
+                invoiceModal.style.display = 'none';
+                invoiceForm.reset();
+            });
+
+            invoiceForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const newInvoice = {
+                    clientName: document.getElementById('clientName').value,
+                    amount: document.getElementById('amount').value,
+                    dueDate: document.getElementById('dueDate').value,
+                    status: document.getElementById('status').value,
+                    statusColor: null, // Will be determined by the render function
+                    icon: null, // Will be determined by the render function
+                };
+
+                invoices.unshift(newInvoice);
+                renderInvoices();
+                invoiceModal.style.display = 'none';
+                invoiceForm.reset();
+            });
+
+            // Profile Picture Change Logic
+            const profileInput = document.getElementById('profileInput');
+            const profileImage = document.getElementById('profileImage');
+            
+            profileInput.addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                if (file) {
+                    const imageUrl = URL.createObjectURL(file);
+                    profileImage.src = imageUrl;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
